@@ -37,15 +37,15 @@
 <section class="numeros" aria-label="Totais">
     <div class="numero">
         <div class="numero__rotulo">Gasto em 2026</div>
-        <div class="numero__valor">R$ 136.631,70</div>
+        <div class="numero__valor">R$ 143.113,26</div>
     </div>
     <div class="numero">
         <div class="numero__rotulo">Gasto na legislatura</div>
-        <div class="numero__valor">R$ 685.965,36</div>
+        <div class="numero__valor">R$ 692.446,92</div>
     </div>
     <div class="numero">
         <div class="numero__rotulo">Posição em 2026</div>
-        <div class="numero__valor">500º <small>de 513</small></div>
+        <div class="numero__valor">503º <small>de 513</small></div>
     </div>
 </section>
 
@@ -104,9 +104,9 @@
             </div>
             <div class="mes">
                 <div class="mes__barra "
-                     style="height: 50.63%"
-                     data-valor="ago: R$ 9.046,38"
-                     title="agosto: R$ 9.046,38"></div>
+                     style="height: 51.28%"
+                     data-valor="ago: R$ 9.162,94"
+                     title="agosto: R$ 9.162,94"></div>
                 <div class="mes__rotulo">ago</div>
             </div>
             <div class="mes">
@@ -118,16 +118,16 @@
             </div>
             <div class="mes">
                 <div class="mes__barra "
-                     style="height: 55.99%"
-                     data-valor="out: R$ 10.005,22"
-                     title="outubro: R$ 10.005,22"></div>
+                     style="height: 62.89%"
+                     data-valor="out: R$ 11.238,34"
+                     title="outubro: R$ 11.238,34"></div>
                 <div class="mes__rotulo">out</div>
             </div>
             <div class="mes">
-                <div class="mes__barra mes__barra--vazia"
-                     style="height: 0.00%"
-                     data-valor="nov: R$ 0,00"
-                     title="novembro: R$ 0,00"></div>
+                <div class="mes__barra "
+                     style="height: 28.72%"
+                     data-valor="nov: R$ 5.131,88"
+                     title="novembro: R$ 5.131,88"></div>
                 <div class="mes__rotulo">nov</div>
             </div>
             <div class="mes">
@@ -143,7 +143,7 @@
             <li><strong>2023</strong>R$ 120.766,25</li>
             <li><strong>2024</strong>R$ 227.133,19</li>
             <li><strong>2025</strong>R$ 201.434,22</li>
-            <li><strong>2026</strong>R$ 136.631,70</li>
+            <li><strong>2026</strong>R$ 143.113,26</li>
         </ul>
         <p class="nota">Os meses mais recentes podem estar incompletos: há até 3 meses para apresentar as notas.</p>
     </section>
@@ -155,21 +155,21 @@
         <span>Manutenção de escritório de apoio à atividade parlamentar</span>
         <div class="barra " style="--p: 100.00%">
     <div class="barra__preenchimento"></div>
-    <div class="barra__valor">R$ 78,7 mil</div>
-    <div class="barra__valor barra__valor--sobre" aria-hidden="true">R$ 78,7 mil</div>
+    <div class="barra__valor">R$ 80,7 mil</div>
+    <div class="barra__valor barra__valor--sobre" aria-hidden="true">R$ 80,7 mil</div>
 </div>
     </li>
     <li>
         <span>Combustíveis e lubrificantes</span>
-        <div class="barra " style="--p: 40.64%">
+        <div class="barra " style="--p: 44.75%">
     <div class="barra__preenchimento"></div>
-    <div class="barra__valor">R$ 32,0 mil</div>
-    <div class="barra__valor barra__valor--sobre" aria-hidden="true">R$ 32,0 mil</div>
+    <div class="barra__valor">R$ 36,1 mil</div>
+    <div class="barra__valor barra__valor--sobre" aria-hidden="true">R$ 36,1 mil</div>
 </div>
     </li>
     <li>
         <span>Divulgação da atividade parlamentar</span>
-        <div class="barra " style="--p: 31.76%">
+        <div class="barra " style="--p: 30.97%">
     <div class="barra__preenchimento"></div>
     <div class="barra__valor">R$ 25,0 mil</div>
     <div class="barra__valor barra__valor--sobre" aria-hidden="true">R$ 25,0 mil</div>
@@ -177,10 +177,10 @@
     </li>
     <li>
         <span>Telefonia</span>
-        <div class="barra " style="--p: 1.18%">
+        <div class="barra " style="--p: 1.58%">
     <div class="barra__preenchimento"></div>
-    <div class="barra__valor">R$ 926,69</div>
-    <div class="barra__valor barra__valor--sobre" aria-hidden="true">R$ 926,69</div>
+    <div class="barra__valor">R$ 1,3 mil</div>
+    <div class="barra__valor barra__valor--sobre" aria-hidden="true">R$ 1,3 mil</div>
 </div>
     </li>
 </ul>
@@ -204,6 +204,7 @@
                 <option value="8">Agosto</option>
                 <option value="9">Setembro</option>
                 <option value="10">Outubro</option>
+                <option value="11">Novembro</option>
             </select>
         </label>
         <label class="campo campo--largo">Tipo
@@ -212,7 +213,7 @@
 <option value="0">Manutenção de escritório de apoio à atividade parlamentar</option><option value="1">Combustíveis e lubrificantes</option><option value="2">Divulgação da atividade parlamentar</option><option value="3">Telefonia</option>            </select>
         </label>
     </div>
-    <p class="contagem" id="total-filtrado" aria-live="polite">133 despesas · R$ 136.631,70</p>
+    <p class="contagem" id="total-filtrado" aria-live="polite">149 despesas · R$ 143.113,26</p>
 
     <div class="tabela-rolagem">
         <table id="tabela-despesas">
@@ -220,17 +221,32 @@
                 <tr><th>Data</th><th>Tipo</th><th>Fornecedor</th><th class="num">Valor</th><th>Nota</th></tr>
             </thead>
             <tbody>
+<tr data-mes="11" data-tipo="1" data-valor="229.3"><td>25/11<td>Combustíveis e lubrificantes<td>DRA4 DERIVADOS DE PETROLEO LTDA<td>R$ 229,30<td><a href="http://www.camara.leg.br/cota-parlamentar/nota-fiscal-eletronica?ideDocumentoFiscal=8186945">ver</a></tr>
+<tr data-mes="11" data-tipo="1" data-valor="335.55"><td>24/11<td>Combustíveis e lubrificantes<td>POSTO CAPIM DOURADO LTDA<td>R$ 335,55<td><a href="http://www.camara.leg.br/cota-parlamentar/nota-fiscal-eletronica?ideDocumentoFiscal=8187408">ver</a></tr>
+<tr data-mes="11" data-tipo="1" data-valor="445.51"><td>22/11<td>Combustíveis e lubrificantes<td>IRMAOS ALCANTARA &amp;amp; CIA LTDA EM RECUPERACAO JUDICIAL<td>R$ 445,51<td><a href="http://www.camara.leg.br/cota-parlamentar/nota-fiscal-eletronica?ideDocumentoFiscal=8187403">ver</a></tr>
+<tr data-mes="11" data-tipo="1" data-valor="407.69"><td>19/11<td>Combustíveis e lubrificantes<td>MARQUES E GUERRA LTDA<td>R$ 407,69<td><a href="http://www.camara.leg.br/cota-parlamentar/nota-fiscal-eletronica?ideDocumentoFiscal=8187418">ver</a></tr>
+<tr data-mes="11" data-tipo="1" data-valor="510.45"><td>18/11<td>Combustíveis e lubrificantes<td>DRA4 DERIVADOS DE PETROLEO LTDA<td>R$ 510,45<td><a href="http://www.camara.leg.br/cota-parlamentar/nota-fiscal-eletronica?ideDocumentoFiscal=8186950">ver</a></tr>
+<tr data-mes="11" data-tipo="1" data-valor="486.93"><td>13/11<td>Combustíveis e lubrificantes<td>POSTO 3M ARAGUIAIA LTDA<td>R$ 486,93<td><a href="http://www.camara.leg.br/cota-parlamentar/nota-fiscal-eletronica?ideDocumentoFiscal=8186920">ver</a></tr>
+<tr data-mes="11" data-tipo="1" data-valor="223.5"><td>11/11<td>Combustíveis e lubrificantes<td>POSTO ALDEIA LTDA<td>R$ 223,50<td><a href="http://www.camara.leg.br/cota-parlamentar/nota-fiscal-eletronica?ideDocumentoFiscal=8186916">ver</a></tr>
+<tr data-mes="11" data-tipo="1" data-valor="491.03"><td>10/11<td>Combustíveis e lubrificantes<td>DRA4 DERIVADOS DE PETROLEO LTDA<td>R$ 491,03<td><a href="http://www.camara.leg.br/cota-parlamentar/nota-fiscal-eletronica?ideDocumentoFiscal=8186965">ver</a></tr>
+<tr data-mes="11" data-tipo="0" data-valor="1000.0"><td>09/11<td>Manutenção de escritório de apoio à atividade parlamentar<td>AMORETTO CAFES EXPRESSO LTDA<td>R$ 1.000,00<td><a href="https://www.camara.leg.br/cota-parlamentar/documentos/publ/3561/2026/8189674.pdf">ver</a></tr>
+<tr data-mes="11" data-tipo="1" data-valor="381.51"><td>06/11<td>Combustíveis e lubrificantes<td>IRMAOS ALCANTARA &amp;amp; CIA LTDA EM RECUPERACAO JUDICIAL<td>R$ 381,51<td><a href="http://www.camara.leg.br/cota-parlamentar/nota-fiscal-eletronica?ideDocumentoFiscal=8186912">ver</a></tr>
+<tr data-mes="11" data-tipo="1" data-valor="322.39"><td>04/11<td>Combustíveis e lubrificantes<td>DRA4 DERIVADOS DE PETROLEO LTDA<td>R$ 322,39<td><a href="http://www.camara.leg.br/cota-parlamentar/nota-fiscal-eletronica?ideDocumentoFiscal=8186968">ver</a></tr>
+<tr data-mes="11" data-tipo="1" data-valor="298.02"><td>02/11<td>Combustíveis e lubrificantes<td>AUTO POSTO DO RATINHO LTDA<td>R$ 298,02<td><a href="http://www.camara.leg.br/cota-parlamentar/nota-fiscal-eletronica?ideDocumentoFiscal=8186908">ver</a></tr>
 <tr data-mes="10" data-tipo="1" data-valor="360.61"><td>27/10<td>Combustíveis e lubrificantes<td>POSTO ALDEIA LTDA<td>R$ 360,61<td><a href="http://www.camara.leg.br/cota-parlamentar/nota-fiscal-eletronica?ideDocumentoFiscal=8178148">ver</a></tr>
 <tr data-mes="10" data-tipo="1" data-valor="261.74"><td>26/10<td>Combustíveis e lubrificantes<td>POSTO ALDEIA LTDA<td>R$ 261,74<td><a href="http://www.camara.leg.br/cota-parlamentar/nota-fiscal-eletronica?ideDocumentoFiscal=8170530">ver</a></tr>
 <tr data-mes="10" data-tipo="1" data-valor="298.27"><td>25/10<td>Combustíveis e lubrificantes<td>SUPER POSTO BRASIL V LTDA<td>R$ 298,27<td><a href="http://www.camara.leg.br/cota-parlamentar/nota-fiscal-eletronica?ideDocumentoFiscal=8170527">ver</a></tr>
 <tr data-mes="10" data-tipo="1" data-valor="384.52"><td>22/10<td>Combustíveis e lubrificantes<td>AL POSTO 84 LTDA<td>R$ 384,52<td><a href="http://www.camara.leg.br/cota-parlamentar/nota-fiscal-eletronica?ideDocumentoFiscal=8170520">ver</a></tr>
 <tr data-mes="10" data-tipo="0" data-valor="6379.51"><td>20/10<td>Manutenção de escritório de apoio à atividade parlamentar<td>ACE CAPITAL IMOBILIARIO LTDA<td>R$ 6.379,51<td><a href="https://www.camara.leg.br/cota-parlamentar/documentos/publ/3561/2026/8168883.pdf">ver</a></tr>
 <tr data-mes="10" data-tipo="1" data-valor="276.33"><td>20/10<td>Combustíveis e lubrificantes<td>POSTO ALDEIA LTDA<td>R$ 276,33<td><a href="http://www.camara.leg.br/cota-parlamentar/nota-fiscal-eletronica?ideDocumentoFiscal=8170506">ver</a></tr>
+<tr data-mes="10" data-tipo="0" data-valor="1000.0"><td>15/10<td>Manutenção de escritório de apoio à atividade parlamentar<td>AMORETTO CAFES EXPRESSO LTDA<td>R$ 1.000,00<td><a href="https://www.camara.leg.br/cota-parlamentar/documentos/publ/3561/2026/8168922.pdf">ver</a></tr>
 <tr data-mes="10" data-tipo="1" data-valor="471.99"><td>13/10<td>Combustíveis e lubrificantes<td>POSTO Z+Z SAO BENTO LTDA<td>R$ 471,99<td><a href="http://www.camara.leg.br/cota-parlamentar/nota-fiscal-eletronica?ideDocumentoFiscal=8170504">ver</a></tr>
 <tr data-mes="10" data-tipo="1" data-valor="328.74"><td>12/10<td>Combustíveis e lubrificantes<td>SUPER POSTO BRASIL V LTDA<td>R$ 328,74<td><a href="http://www.camara.leg.br/cota-parlamentar/nota-fiscal-eletronica?ideDocumentoFiscal=8164796">ver</a></tr>
 <tr data-mes="10" data-tipo="1" data-valor="401.42"><td>11/10<td>Combustíveis e lubrificantes<td>AUTO POSTO SANTA LUZIA LTDA<td>R$ 401,42<td><a href="http://www.camara.leg.br/cota-parlamentar/nota-fiscal-eletronica?ideDocumentoFiscal=8164789">ver</a></tr>
 <tr data-mes="10" data-tipo="1" data-valor="428.62"><td>10/10<td>Combustíveis e lubrificantes<td>MAMMUT COMBUSTIVEIS LTDA<td>R$ 428,62<td><a href="http://www.camara.leg.br/cota-parlamentar/nota-fiscal-eletronica?ideDocumentoFiscal=8164784">ver</a></tr>
 <tr data-mes="10" data-tipo="1" data-valor="413.47"><td>07/10<td>Combustíveis e lubrificantes<td>SUPER POSTO BRASIL V LTDA<td>R$ 413,47<td><a href="http://www.camara.leg.br/cota-parlamentar/nota-fiscal-eletronica?ideDocumentoFiscal=8164782">ver</a></tr>
+<tr data-mes="10" data-tipo="3" data-valor="116.56"><td>out<td>Telefonia<td>CELULAR FUNCIONAL<td>R$ 116,56<td>–</tr>
+<tr data-mes="10" data-tipo="3" data-valor="116.56"><td>out<td>Telefonia<td>CELULAR FUNCIONAL<td>R$ 116,56<td>–</tr>
 <tr data-mes="9" data-tipo="0" data-valor="6379.5"><td>21/09<td>Manutenção de escritório de apoio à atividade parlamentar<td>ACE CAPITAL IMOBILIARIO LTDA<td>R$ 6.379,50<td><a href="https://www.camara.leg.br/cota-parlamentar/documentos/publ/3561/2026/8164343.pdf">ver</a></tr>
 <tr data-mes="9" data-tipo="0" data-valor="2303.29"><td>16/09<td>Manutenção de escritório de apoio à atividade parlamentar<td>EQUATORIAL GOIAS DISTRIBUIDORA DE ENERGIA S/A<td>R$ 2.303,29<td><a href="https://www.camara.leg.br/cota-parlamentar/documentos/publ/3561/2026/8164503.pdf">ver</a></tr>
 <tr data-mes="9" data-tipo="0" data-valor="1000.0"><td>11/09<td>Manutenção de escritório de apoio à atividade parlamentar<td>AMORETTO CAFES EXPRESSO LTDA<td>R$ 1.000,00<td><a href="https://www.camara.leg.br/cota-parlamentar/documentos/publ/3561/2026/8164823.pdf">ver</a></tr>
@@ -240,6 +256,7 @@
 <tr data-mes="8" data-tipo="1" data-valor="219.24"><td>12/08<td>Combustíveis e lubrificantes<td>SUPER POSTO BRASIL V LTDA<td>R$ 219,24<td><a href="http://www.camara.leg.br/cota-parlamentar/nota-fiscal-eletronica?ideDocumentoFiscal=8155353">ver</a></tr>
 <tr data-mes="8" data-tipo="1" data-valor="278.91"><td>11/08<td>Combustíveis e lubrificantes<td>POSTO ALDEIA LTDA<td>R$ 278,91<td><a href="http://www.camara.leg.br/cota-parlamentar/nota-fiscal-eletronica?ideDocumentoFiscal=8155351">ver</a></tr>
 <tr data-mes="8" data-tipo="1" data-valor="233.75"><td>06/08<td>Combustíveis e lubrificantes<td>POSTO LESTE LTDA<td>R$ 233,75<td><a href="http://www.camara.leg.br/cota-parlamentar/nota-fiscal-eletronica?ideDocumentoFiscal=8155348">ver</a></tr>
+<tr data-mes="8" data-tipo="3" data-valor="116.56"><td>ago<td>Telefonia<td>CELULAR FUNCIONAL<td>R$ 116,56<td>–</tr>
 <tr data-mes="7" data-tipo="1" data-valor="445.05"><td>26/07<td>Combustíveis e lubrificantes<td>AUTO POSTO SANTA LUZIA LTDA<td>R$ 445,05<td><a href="http://www.camara.leg.br/cota-parlamentar/nota-fiscal-eletronica?ideDocumentoFiscal=8153312">ver</a></tr>
 <tr data-mes="7" data-tipo="0" data-valor="6379.5"><td>23/07<td>Manutenção de escritório de apoio à atividade parlamentar<td>ACE CAPITAL IMOBILIARIO LTDA<td>R$ 6.379,50<td><a href="https://www.camara.leg.br/cota-parlamentar/documentos/publ/3561/2026/8144150.pdf">ver</a></tr>
 <tr data-mes="7" data-tipo="1" data-valor="241.44"><td>23/07<td>Combustíveis e lubrificantes<td>POSTO LESTE LTDA<td>R$ 241,44<td><a href="http://www.camara.leg.br/cota-parlamentar/nota-fiscal-eletronica?ideDocumentoFiscal=8153309">ver</a></tr>
@@ -365,7 +382,7 @@
 
     <footer>
         <div class="container">
-            <span>Dados públicos da <a href="https://dadosabertos.camara.leg.br/">Câmara dos Deputados</a> · atualizados em 21/11/2026</span>
+            <span>Dados públicos da <a href="https://dadosabertos.camara.leg.br/">Câmara dos Deputados</a> · atualizados em 19/12/2026</span>
             <a href="https://github.com/gacheiro/gastospoliticos">Código no GitHub</a>
         </div>
     </footer>
