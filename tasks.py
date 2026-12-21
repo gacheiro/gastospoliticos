@@ -75,6 +75,28 @@ def gh_pages(c):
 
 
 @task
+def card(c, id_deputado, chrome="google-chrome"):
+    """Gera cards/<id>.png (1080x1350, para Instagram) a partir de publish/card/<id>.html.
+
+    Rode `invoke build` antes. Usa o Chrome em modo headless.
+    """
+    pagina = CONFIG["deploy_path"] / "card" / f"{id_deputado}.html"
+    if not pagina.exists():
+        sys.exit(f"{pagina} não existe: rode `invoke build` (ou confira o id).")
+    saida = HERE / "cards" / f"{id_deputado}.png"
+    saida.parent.mkdir(exist_ok=True)
+    # headless=old: no modo novo o viewport fica ~87px mais baixo que --window-size.
+    # virtual-time-budget dá tempo para a foto (remota) carregar antes do print.
+    c.run(
+        f"{chrome} --headless=old --disable-gpu --hide-scrollbars "
+        f"--window-size=1080,1350 --virtual-time-budget=10000 "
+        f"--screenshot={saida} {pagina.resolve().as_uri()}",
+        hide="err",
+    )
+    print(saida)
+
+
+@task
 def exportar_dataframes(c):
     """Baixa deputados e despesas da API e salva em CSV."""
 

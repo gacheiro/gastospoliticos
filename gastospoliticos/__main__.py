@@ -52,6 +52,9 @@ def gerar_site() -> None:
         site.render("deputado.html", f"deputado/{id_dep}.html", {
             **comum, "pagina": "deputados", "p": pagina, "posicao": posicoes[id_dep],
         })
+        site.render("card.html", f"card/{id_dep}.html", {
+            **comum, "p": pagina, "posicao": posicoes[id_dep],
+        })
 
     logger.info(
         "Site gerado: %d páginas de deputados em %.1fs.",

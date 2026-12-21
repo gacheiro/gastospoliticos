@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8">
+    <title>Aguinaldo Ribeiro · card · Gastos dos Políticos</title>
+    <style>
+        :root {
+            --fundo: #ffeaa7;
+            --tinta: #1a1a1a;
+            --destaque: #ff006e;
+            --amarelo: #ffd60a;
+            --azul: #caf0f8;
+            --branco: #ffffff;
+            --borda: 5px solid var(--tinta);
+            --sombra: 10px 10px 0 var(--tinta);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { width: 1080px; height: 1350px; overflow: hidden; }
+        body {
+            background: var(--fundo);
+            color: var(--tinta);
+            font-family: "Courier New", Courier, monospace;
+            line-height: 1.2;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topo {
+            background: var(--tinta);
+            color: var(--branco);
+            border-bottom: 8px solid var(--destaque);
+            padding: 26px 64px;
+            font-size: 34px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: -1px;
+        }
+        .topo span { background: var(--destaque); padding: 0 10px; }
+
+        .miolo { flex: 1; padding: 40px 64px; display: flex; flex-direction: column; justify-content: space-between; }
+
+        .perfil { display: flex; align-items: center; gap: 40px; }
+        .foto {
+            width: 200px; height: 200px; flex: none;
+            border: 6px solid var(--tinta); border-radius: 50%;
+            box-shadow: var(--sombra);
+            background: var(--azul);
+            object-fit: cover; object-position: top;
+        }
+        h1 { font-size: 72px; font-weight: 900; text-transform: uppercase; letter-spacing: -4px; line-height: 1; }
+        .etiqueta {
+            display: inline-block; margin: 16px 12px 0 0; padding: 4px 16px;
+            background: var(--tinta); color: var(--branco);
+            font-size: 30px; font-weight: 700;
+        }
+
+        .manchete {
+            background: var(--branco); border: var(--borda); box-shadow: var(--sombra);
+            padding: 28px 36px;
+        }
+        .manchete__rotulo { font-size: 32px; font-weight: 700; text-transform: uppercase; }
+        .manchete__valor {
+            font-size: 104px; font-weight: 900; color: var(--destaque);
+            letter-spacing: -6px; line-height: 1.05; font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+        .manchete__extra { display: flex; gap: 20px; margin-top: 16px; font-size: 28px; font-weight: 700; }
+        .manchete__extra span { background: var(--azul); border: 3px solid var(--tinta); padding: 4px 14px; }
+        .marca-texto { background: var(--amarelo); padding: 0 8px; }
+
+        .bloco__titulo { font-size: 28px; font-weight: 900; text-transform: uppercase; letter-spacing: -1px; margin-bottom: 12px; }
+
+        .meses { display: grid; grid-template-columns: repeat(12, 1fr); gap: 10px; align-items: end; height: 190px; padding-top: 40px; }
+        .mes { display: flex; flex-direction: column; justify-content: flex-end; height: 100%; text-align: center; }
+        .mes__barra { background: var(--destaque); border: 3px solid var(--tinta); border-bottom: none; min-height: 3px; position: relative; }
+        .mes__barra--vazia { background: transparent; border-style: dashed; }
+        .mes__pico {
+            position: absolute; bottom: 100%; right: -3px; margin-bottom: 8px;
+            background: var(--tinta); color: var(--branco);
+            padding: 2px 8px; font-size: 22px; font-weight: 900; white-space: nowrap;
+        }
+        .mes__pico--esq { right: auto; left: -3px; }
+        .mes__rotulo { border-top: var(--borda); font-size: 20px; font-weight: 700; padding-top: 6px; text-transform: uppercase; }
+
+        .tipos { list-style: none; display: grid; gap: 12px; }
+        .tipos li { font-size: 22px; font-weight: 700; }
+        .tipos__nome { display: block; margin-bottom: 4px; }
+        .barra { position: relative; height: 38px; background: var(--branco); border: 3px solid var(--tinta); }
+        .barra__preenchimento { position: absolute; inset: 0 auto 0 0; width: var(--p); background: var(--destaque); }
+        .barra__valor { position: relative; padding: 0 10px; font-size: 22px; font-weight: 900; line-height: 32px; white-space: nowrap; }
+        .barra__valor--sobre { position: absolute; inset: 0; color: var(--branco); clip-path: inset(0 calc(100% - var(--p)) 0 0); }
+
+        .rodape {
+            background: var(--tinta); color: var(--branco);
+            padding: 24px 64px; font-size: 22px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .rodape strong { color: var(--amarelo); font-size: 26px; }
+    </style>
+</head>
+
+<body>
+    <header class="topo">Gastos dos <span>Políticos</span></header>
+
+    <main class="miolo">
+        <section class="perfil">
+            <img class="foto" src="https://www.camara.leg.br/internet/deputado/bandep/160527.jpg" alt="">
+            <div>
+                <h1>Aguinaldo Ribeiro</h1>
+                <span class="etiqueta">PP</span><span class="etiqueta">PB</span>
+            </div>
+        </section>
+
+        <section class="manchete">
+            <div class="manchete__rotulo">Gastou da cota parlamentar em <span class="marca-texto">2026</span></div>
+            <div class="manchete__valor">R$ 372.612,93</div>
+            <div class="manchete__extra">
+                <span>371º de 513 deputados</span>
+                <span>R$ 1,9 mi na legislatura</span>
+            </div>
+        </section>
+
+            <section>
+                <h2 class="bloco__titulo">Por mês</h2>
+                <div class="meses">
+                    <div class="mes">
+                        <div class="mes__barra "
+                             style="height: 32.03%">
+                        </div>
+                        <div class="mes__rotulo">jan</div>
+                    </div>
+                    <div class="mes">
+                        <div class="mes__barra "
+                             style="height: 45.33%">
+                        </div>
+                        <div class="mes__rotulo">fev</div>
+                    </div>
+                    <div class="mes">
+                        <div class="mes__barra "
+                             style="height: 66.86%">
+                        </div>
+                        <div class="mes__rotulo">mar</div>
+                    </div>
+                    <div class="mes">
+                        <div class="mes__barra "
+                             style="height: 100.00%">
+<span class="mes__pico mes__pico--esq">R$ 97,1 mil</span>                        </div>
+                        <div class="mes__rotulo">abr</div>
+                    </div>
+                    <div class="mes">
+                        <div class="mes__barra "
+                             style="height: 42.36%">
+                        </div>
+                        <div class="mes__rotulo">mai</div>
+                    </div>
+                    <div class="mes">
+                        <div class="mes__barra "
+                             style="height: 19.61%">
+                        </div>
+                        <div class="mes__rotulo">jun</div>
+                    </div>
+                    <div class="mes">
+                        <div class="mes__barra "
+                             style="height: 19.49%">
+                        </div>
+                        <div class="mes__rotulo">jul</div>
+                    </div>
+                    <div class="mes">
+                        <div class="mes__barra "
+                             style="height: 17.01%">
+                        </div>
+                        <div class="mes__rotulo">ago</div>
+                    </div>
+                    <div class="mes">
+                        <div class="mes__barra "
+                             style="height: 18.26%">
+                        </div>
+                        <div class="mes__rotulo">set</div>
+                    </div>
+                    <div class="mes">
+                        <div class="mes__barra "
+                             style="height: 20.10%">
+                        </div>
+                        <div class="mes__rotulo">out</div>
+                    </div>
+                    <div class="mes">
+                        <div class="mes__barra "
+                             style="height: 1.88%">
+                        </div>
+                        <div class="mes__rotulo">nov</div>
+                    </div>
+                    <div class="mes">
+                        <div class="mes__barra "
+                             style="height: 0.85%">
+                        </div>
+                        <div class="mes__rotulo">dez</div>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2 class="bloco__titulo">Com o quê</h2>
+                <ul class="tipos">
+                    <li>
+                        <span class="tipos__nome">Locação ou fretamento de veículos automotores</span>
+                        <div class="barra" style="--p: 100.00%">
+                            <div class="barra__preenchimento"></div>
+                            <div class="barra__valor">R$ 123 mil</div>
+                            <div class="barra__valor barra__valor--sobre" aria-hidden="true">R$ 123 mil</div>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="tipos__nome">Divulgação da atividade parlamentar</span>
+                        <div class="barra" style="--p: 69.11%">
+                            <div class="barra__preenchimento"></div>
+                            <div class="barra__valor">R$ 85,0 mil</div>
+                            <div class="barra__valor barra__valor--sobre" aria-hidden="true">R$ 85,0 mil</div>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="tipos__nome">Passagem aérea - sigepa</span>
+                        <div class="barra" style="--p: 46.20%">
+                            <div class="barra__preenchimento"></div>
+                            <div class="barra__valor">R$ 56,8 mil</div>
+                            <div class="barra__valor barra__valor--sobre" aria-hidden="true">R$ 56,8 mil</div>
+                        </div>
+                    </li>
+                </ul>
+            </section>
+    </main>
+
+    <footer class="rodape">
+        <span>Fonte: Câmara dos Deputados<br>Dados até 21/12/2026</span>
+        <strong>gacheiro.github.io/gastospoliticos</strong>
+    </footer>
+</body>
+
+</html>
