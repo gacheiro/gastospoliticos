@@ -33,4 +33,4 @@ def test_somas_do_painel_sem_residuo_de_float():
     assert painel.por_tipo() == [("Telefonia", 1.0)]
     (pagina,) = painel.paginas_deputados()
     assert pagina.total_ano == 1.0
-    assert pagina.por_ano == [(2026, 1.0)]
+    assert pagina.por_ano == [(2026, 1.0, True)]

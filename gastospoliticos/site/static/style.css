@@ -163,7 +163,15 @@ a.ranking__item:hover .ranking__nome { text-decoration: underline; text-decorati
 .mes__rotulo { display: block; border-top: var(--borda); font-size: 12px; font-weight: 700; padding-top: 4px; text-transform: uppercase; }
 
 .anos { list-style: none; display: flex; flex-wrap: wrap; gap: 12px; }
-.anos li { border: 2px solid var(--tinta); padding: 6px 12px; background: var(--azul); }
+.anos__item {
+    display: block; border: 2px solid var(--tinta); padding: 6px 12px; background: var(--azul);
+    font: inherit; color: inherit; text-align: left; cursor: pointer;
+    font-variant-numeric: tabular-nums;
+}
+.anos__item:hover { box-shadow: 4px 4px 0 var(--tinta); }
+.anos__item:focus-visible { outline: 3px solid var(--destaque); outline-offset: 0; }
+.anos__item--ativo { background: var(--destaque); color: var(--branco); box-shadow: 4px 4px 0 var(--tinta); }
+.anos__item--fora { background: var(--branco); color: var(--cinza, #555); border-style: dashed; font-size: 12px; }
 .anos strong { display: block; font-size: 13px; }
 
 /* Tabela */

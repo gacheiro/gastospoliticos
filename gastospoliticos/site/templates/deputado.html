@@ -20,24 +20,24 @@
 
 <section class="numeros" aria-label="Totais">
     <div class="numero">
-        <div class="numero__rotulo">Gasto em {{ ano }}</div>
-        <div class="numero__valor">{{ p.total_ano|moeda }}</div>
+        <div class="numero__rotulo">Gasto em <span data-ano-texto>{{ ano }}</span></div>
+        <div class="numero__valor" id="total-ano">{{ p.total_ano|moeda }}</div>
     </div>
     <div class="numero">
         <div class="numero__rotulo">Gasto na legislatura</div>
         <div class="numero__valor">{{ p.total_legislatura|moeda }}</div>
     </div>
     <div class="numero">
-        <div class="numero__rotulo">Posição em {{ ano }}</div>
-        <div class="numero__valor">{{ posicao }}º <small>de {{ n_deputados }}</small></div>
+        <div class="numero__rotulo">Posição em <span data-ano-texto>{{ ano }}</span></div>
+        <div class="numero__valor"><span id="posicao-ano">{{ posicao }}º</span> <small>de {{ n_deputados }}</small></div>
     </div>
 </section>
 
 <div class="grade-2">
     <section class="caixa">
-        <h2 class="caixa__titulo">Gastos por mês em <span class="marca-texto">{{ ano }}</span></h2>
+        <h2 class="caixa__titulo">Gastos por mês em <span class="marca-texto" data-ano-texto>{{ ano }}</span></h2>
         {% set maximo = p.por_mes|map("last")|max %}
-        <div class="meses" aria-label="Gráfico de gastos mensais em {{ ano }}. Clique em um mês para filtrar as despesas.">
+        <div class="meses" id="grafico-meses" aria-label="Gráfico de gastos mensais em {{ ano }}. Clique em um mês para filtrar as despesas.">
             {% for mes, valor in p.por_mes %}
             <button type="button" class="mes" data-filtro-mes="{{ mes }}" aria-pressed="false"
                     {% if not valor %}disabled{% endif %}
@@ -51,28 +51,44 @@
         </div>
         <h3 class="caixa__titulo" style="font-size: 16px; margin-top: 24px">Por ano</h3>
         <ul class="anos">
-            {% for a, valor in p.por_ano %}
-            <li><strong>{{ a }}</strong>{{ valor|moeda }}</li>
+            {% for a, valor, em_exercicio in p.por_ano %}
+            <li>
+                <button type="button" class="anos__item{% if a == ano %} anos__item--ativo{% endif %}{% if not em_exercicio %} anos__item--fora{% endif %}"
+                        data-filtro-ano="{{ a }}" aria-pressed="{{ 'true' if a == ano else 'false' }}"
+                        title="{% if em_exercicio %}Filtrar despesas de {{ a }}{% else %}Não estava em exercício em {{ a }}{% endif %}">
+                    <strong>{{ a }}</strong>{% if em_exercicio %}{{ valor|moeda }}{% else %}não estava em exercício{% endif %}
+                </button>
+            </li>
             {% endfor %}
         </ul>
         <p class="nota">Os meses mais recentes podem estar incompletos: há até 3 meses para apresentar as notas.</p>
     </section>
 
     <section class="caixa">
-        <h2 class="caixa__titulo">Tipos de gasto em <span class="marca-texto">{{ ano }}</span></h2>
+        <h2 class="caixa__titulo">Tipos de gasto em <span class="marca-texto" data-ano-texto>{{ ano }}</span></h2>
+        <div id="categorias-tipos">
         {% if p.por_tipo %}
-            {{ categorias(p.por_tipo, clicavel=true) }}
-            <p class="nota">Clique em um tipo para filtrar as despesas abaixo.</p>
+            {{ categorias(p.por_tipo, clicavel=true, tipos_globais=p.tipos) }}
         {% else %}
             <p class="vazio">Nenhum gasto registrado em {{ ano }}.</p>
         {% endif %}
+        </div>
+        <p class="nota">Clique em um tipo para filtrar as despesas abaixo.</p>
     </section>
 </div>
 
 <section class="caixa" id="despesas">
-    <h2 class="caixa__titulo">Despesas de <span class="marca-texto">{{ ano }}</span></h2>
+    <h2 class="caixa__titulo">Despesas de <span class="marca-texto" data-ano-texto>{{ ano }}</span></h2>
     {% set tipos = p.por_tipo|map("first")|list %}
     <div class="filtros">
+        <label class="campo">Ano
+            <select id="filtro-ano">
+                <option value="todos">Todos os anos</option>
+                {% for a, valor, em_exercicio in p.por_ano|reverse %}
+                <option value="{{ a }}"{% if a == ano %} selected{% endif %}>{{ a }}</option>
+                {% endfor %}
+            </select>
+        </label>
         <label class="campo">Mês
             <select id="filtro-mes">
                 <option value="">Todos os meses</option>
@@ -84,7 +100,7 @@
         <label class="campo campo--largo">Tipo
             <select id="filtro-tipo">
                 <option value="">Todos os tipos</option>
-                {% for t in tipos %}<option value="{{ loop.index0 }}">{{ t }}</option>{% endfor %}
+                {% for t in tipos %}<option value="{{ p.tipos.index(t) }}">{{ t }}</option>{% endfor %}
             </select>
         </label>
         <label class="campo">Ordenar por
@@ -98,7 +114,7 @@
             </select>
         </label>
     </div>
-    <p class="contagem" id="total-filtrado" aria-live="polite">{{ p.despesas|length }} despesas · {{ p.total_ano|moeda }}</p>
+    <p class="contagem" id="total-filtrado" aria-live="polite">{{ p.detalhes_por_ano[ano|string].n_despesas }} despesas · {{ p.total_ano|moeda }}</p>
 
     <div class="tabela-rolagem">
         <table id="tabela-despesas">
@@ -106,15 +122,16 @@
                 <tr><th>Data</th><th>Tipo</th><th>Fornecedor</th><th class="num">Valor</th><th>Nota</th></tr>
             </thead>
             <tbody>
-{# Uma linha por despesa, sem indentação: são ~280 linhas por página em média. #}
+{# Uma linha por despesa de todos os anos, sem indentação. As de anos
+   anteriores já nascem escondidas: a página abre filtrada no ano atual. #}
 {% for d in p.despesas %}
-<tr data-mes="{{ d.mes }}" data-tipo="{{ tipos.index(d.tipo) if d.tipo in tipos else '' }}" data-valor="{{ d.valor }}" data-data="{{ d.data.isoformat() if d.data else '%04d-%02d-01'|format(d.ano, d.mes) }}"><td>{% if d.data %}{{ d.data.strftime("%d/%m") }}{% else %}{{ d.mes|mes_abrev }}{% endif %}<td>{{ d.tipo }}<td>{{ d.fornecedor }}<td>{{ d.valor|moeda }}<td>{% if d.url %}<a href="{{ d.url }}">ver</a>{% else %}–{% endif %}</tr>
+<tr data-ano="{{ d.ano }}" data-mes="{{ d.mes }}" data-tipo="{{ p.tipos.index(d.tipo) }}" data-valor="{{ d.valor }}" data-data="{{ d.data.isoformat() if d.data else '%04d-%02d-01'|format(d.ano, d.mes) }}"{% if d.ano != ano %} hidden{% endif %}><td>{% if d.data %}{{ d.data.strftime("%d/%m/%y") }}{% else %}{{ d.mes|mes_abrev }}/{{ d.ano }}{% endif %}<td>{{ d.tipo }}<td>{{ d.fornecedor }}<td>{{ d.valor|moeda }}<td>{% if d.url %}<a href="{{ d.url }}">ver</a>{% else %}–{% endif %}</tr>
 {% endfor %}
             </tbody>
         </table>
     </div>
     <p class="vazio" id="tabela-vazia" hidden>Nenhuma despesa com esses filtros.</p>
-    <p class="nota">Despesas de anos anteriores estão resumidas em "Por ano" e no
-        <a href="https://www.camara.leg.br/transparencia/gastos-parlamentares">portal da Câmara</a>.</p>
+    <p class="nota">Para ver outro ano da legislatura, use o filtro de ano ou clique no ano em "Por ano" acima.</p>
 </section>
+<script type="application/json" id="detalhes-por-ano">{{ p.detalhes_por_ano|tojson }}</script>
 {% endblock %}
