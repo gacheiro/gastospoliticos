@@ -40,13 +40,23 @@
 {% endmacro %}
 
 
-{% macro categorias(itens, classe="") %}
+{# Com clicavel=true, cada categoria vira um botão que filtra a tabela de
+   despesas da página do deputado (o índice casa com o select de tipos). #}
+{% macro categorias(itens, classe="", clicavel=false) %}
 {% set maximo = itens[0][1] if itens else 1 %}
 <ul class="categorias">
     {% for tipo, valor in itens %}
     <li>
+        {% if clicavel %}
+        <button type="button" class="categoria" data-filtro-tipo="{{ loop.index0 }}"
+                aria-pressed="false" title="Filtrar despesas de {{ tipo }}">
+            <span>{{ tipo }}</span>
+            {{ barra(valor, maximo, valor|moeda_curta, classe) }}
+        </button>
+        {% else %}
         <span>{{ tipo }}</span>
         {{ barra(valor, maximo, valor|moeda_curta, classe) }}
+        {% endif %}
     </li>
     {% endfor %}
 </ul>

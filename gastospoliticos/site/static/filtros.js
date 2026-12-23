@@ -62,14 +62,25 @@
         aplicar();
     }
 
-    // --- Página do deputado: filtra a tabela de despesas por mês e tipo ---
+    // --- Página do deputado: filtra e ordena a tabela de despesas ---
     var tabela = document.getElementById("tabela-despesas");
     if (tabela) {
         var mes = document.getElementById("filtro-mes");
         var tipo = document.getElementById("filtro-tipo");
+        var ordemDespesas = document.getElementById("ordem-despesas");
         var total = document.getElementById("total-filtrado");
         var vazioTab = document.getElementById("tabela-vazia");
+        var secaoDespesas = document.getElementById("despesas");
         var linhas = Array.prototype.slice.call(tabela.tBodies[0].rows);
+        // Botões do gráfico de meses e das categorias: atalhos para os selects.
+        var botoesMes = Array.prototype.slice.call(document.querySelectorAll("[data-filtro-mes]"));
+        var botoesTipo = Array.prototype.slice.call(document.querySelectorAll("[data-filtro-tipo]"));
+
+        function marcarAtivos(botoes, atributo, valor) {
+            botoes.forEach(function (botao) {
+                botao.setAttribute("aria-pressed", botao.dataset[atributo] === valor ? "true" : "false");
+            });
+        }
 
         function filtrarTabela() {
             var soma = 0, n = 0;
@@ -81,10 +92,56 @@
             });
             total.textContent = n + (n === 1 ? " despesa" : " despesas") + " · " + moeda.format(soma);
             vazioTab.hidden = n !== 0;
+            marcarAtivos(botoesMes, "filtroMes", mes.value);
+            marcarAtivos(botoesTipo, "filtroTipo", tipo.value);
         }
+
+        function ordenarTabela() {
+            var partes = ordemDespesas.value.split("-");
+            var campo = partes[0], direcao = partes[1] === "asc" ? 1 : -1;
+            linhas.sort(function (a, b) {
+                var comparacao;
+                if (campo === "valor") {
+                    comparacao = parseFloat(a.dataset.valor) - parseFloat(b.dataset.valor);
+                } else if (campo === "data") {
+                    comparacao = a.dataset.data < b.dataset.data ? -1
+                        : a.dataset.data > b.dataset.data ? 1 : 0;
+                } else { // fornecedor ou tipo: texto da célula, sem acento/caixa
+                    var coluna = campo === "fornecedor" ? 2 : 1;
+                    comparacao = normalizar(a.cells[coluna].textContent)
+                        .localeCompare(normalizar(b.cells[coluna].textContent));
+                }
+                // Desempate pela data mais recente.
+                if (!comparacao && campo !== "data") {
+                    return a.dataset.data < b.dataset.data ? 1
+                        : a.dataset.data > b.dataset.data ? -1 : 0;
+                }
+                return comparacao * direcao;
+            });
+            linhas.forEach(function (tr) { tabela.tBodies[0].appendChild(tr); });
+        }
+
+        // Clicar no mês ou no tipo filtra; clicar de novo limpa o filtro.
+        function alternarFiltro(select, valor) {
+            select.value = select.value === valor ? "" : valor;
+            filtrarTabela();
+            secaoDespesas.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+
+        botoesMes.forEach(function (botao) {
+            botao.addEventListener("click", function () {
+                alternarFiltro(mes, botao.dataset.filtroMes);
+            });
+        });
+        botoesTipo.forEach(function (botao) {
+            botao.addEventListener("click", function () {
+                alternarFiltro(tipo, botao.dataset.filtroTipo);
+            });
+        });
 
         mes.addEventListener("change", filtrarTabela);
         tipo.addEventListener("change", filtrarTabela);
+        ordemDespesas.addEventListener("change", ordenarTabela);
         filtrarTabela();
     }
 })();

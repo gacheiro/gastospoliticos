@@ -37,15 +37,16 @@
     <section class="caixa">
         <h2 class="caixa__titulo">Gastos por mês em <span class="marca-texto">{{ ano }}</span></h2>
         {% set maximo = p.por_mes|map("last")|max %}
-        <div class="meses" role="img" aria-label="Gráfico de gastos mensais em {{ ano }}">
+        <div class="meses" aria-label="Gráfico de gastos mensais em {{ ano }}. Clique em um mês para filtrar as despesas.">
             {% for mes, valor in p.por_mes %}
-            <div class="mes">
-                <div class="mes__barra {% if not valor %}mes__barra--vazia{% endif %}"
+            <button type="button" class="mes" data-filtro-mes="{{ mes }}" aria-pressed="false"
+                    {% if not valor %}disabled{% endif %}
+                    title="{{ mes|nome_mes }}: {{ valor|moeda }}{% if valor %} (clique para filtrar){% endif %}">
+                <span class="mes__barra {% if not valor %}mes__barra--vazia{% endif %}"
                      style="height: {{ valor|porcentagem(maximo) }}%"
-                     data-valor="{{ mes|mes_abrev }}: {{ valor|moeda }}"
-                     title="{{ mes|nome_mes }}: {{ valor|moeda }}"></div>
-                <div class="mes__rotulo">{{ mes|mes_abrev }}</div>
-            </div>
+                     data-valor="{{ mes|mes_abrev }}: {{ valor|moeda }}"></span>
+                <span class="mes__rotulo">{{ mes|mes_abrev }}</span>
+            </button>
             {% endfor %}
         </div>
         <h3 class="caixa__titulo" style="font-size: 16px; margin-top: 24px">Por ano</h3>
@@ -60,14 +61,15 @@
     <section class="caixa">
         <h2 class="caixa__titulo">Tipos de gasto em <span class="marca-texto">{{ ano }}</span></h2>
         {% if p.por_tipo %}
-            {{ categorias(p.por_tipo) }}
+            {{ categorias(p.por_tipo, clicavel=true) }}
+            <p class="nota">Clique em um tipo para filtrar as despesas abaixo.</p>
         {% else %}
             <p class="vazio">Nenhum gasto registrado em {{ ano }}.</p>
         {% endif %}
     </section>
 </div>
 
-<section class="caixa">
+<section class="caixa" id="despesas">
     <h2 class="caixa__titulo">Despesas de <span class="marca-texto">{{ ano }}</span></h2>
     {% set tipos = p.por_tipo|map("first")|list %}
     <div class="filtros">
@@ -85,6 +87,16 @@
                 {% for t in tipos %}<option value="{{ loop.index0 }}">{{ t }}</option>{% endfor %}
             </select>
         </label>
+        <label class="campo">Ordenar por
+            <select id="ordem-despesas">
+                <option value="data-desc">Data (mais recentes)</option>
+                <option value="data-asc">Data (mais antigas)</option>
+                <option value="valor-desc">Valor (maior primeiro)</option>
+                <option value="valor-asc">Valor (menor primeiro)</option>
+                <option value="fornecedor-asc">Fornecedor (A–Z)</option>
+                <option value="tipo-asc">Tipo (A–Z)</option>
+            </select>
+        </label>
     </div>
     <p class="contagem" id="total-filtrado" aria-live="polite">{{ p.despesas|length }} despesas · {{ p.total_ano|moeda }}</p>
 
@@ -96,7 +108,7 @@
             <tbody>
 {# Uma linha por despesa, sem indentação: são ~280 linhas por página em média. #}
 {% for d in p.despesas %}
-<tr data-mes="{{ d.mes }}" data-tipo="{{ tipos.index(d.tipo) if d.tipo in tipos else '' }}" data-valor="{{ d.valor }}"><td>{% if d.data %}{{ d.data.strftime("%d/%m") }}{% else %}{{ d.mes|mes_abrev }}{% endif %}<td>{{ d.tipo }}<td>{{ d.fornecedor }}<td>{{ d.valor|moeda }}<td>{% if d.url %}<a href="{{ d.url }}">ver</a>{% else %}–{% endif %}</tr>
+<tr data-mes="{{ d.mes }}" data-tipo="{{ tipos.index(d.tipo) if d.tipo in tipos else '' }}" data-valor="{{ d.valor }}" data-data="{{ d.data.isoformat() if d.data else '%04d-%02d-01'|format(d.ano, d.mes) }}"><td>{% if d.data %}{{ d.data.strftime("%d/%m") }}{% else %}{{ d.mes|mes_abrev }}{% endif %}<td>{{ d.tipo }}<td>{{ d.fornecedor }}<td>{{ d.valor|moeda }}<td>{% if d.url %}<a href="{{ d.url }}">ver</a>{% else %}–{% endif %}</tr>
 {% endfor %}
             </tbody>
         </table>
