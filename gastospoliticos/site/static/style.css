@@ -99,6 +99,16 @@ a.ranking__item:hover .ranking__nome { text-decoration: underline; text-decorati
 /* Categorias (barras horizontais com rótulo) */
 .categorias { list-style: none; display: grid; gap: 8px; }
 .categorias li { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 12px; align-items: center; font-size: 13px; }
+/* Categoria clicável (página do deputado): botão que filtra a tabela. */
+.categorias li:has(.categoria) { display: block; }
+.categoria {
+    display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 12px; align-items: center;
+    width: 100%; padding: 2px; font: inherit; font-size: 13px; text-align: left;
+    background: none; border: none; color: inherit; cursor: pointer;
+}
+.categoria:hover { background: var(--azul); }
+.categoria[aria-pressed="true"] { background: var(--azul); outline: 3px solid var(--destaque); }
+.categoria:focus-visible { outline: 3px solid var(--destaque); outline-offset: 0; }
 
 /* Filtros */
 .filtros { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-bottom: 20px; }
@@ -135,14 +145,22 @@ a.ranking__item:hover .ranking__nome { text-decoration: underline; text-decorati
 
 /* Gráfico mensal (barras verticais) */
 .meses { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; align-items: end; height: 220px; padding-top: 24px; }
-.mes { display: flex; flex-direction: column; justify-content: flex-end; height: 100%; text-align: center; }
-.mes__barra { background: var(--destaque); border: 2px solid var(--tinta); border-bottom: none; min-height: 2px; position: relative; }
+/* Cada mês é um botão que filtra a tabela de despesas. */
+.mes {
+    display: flex; flex-direction: column; justify-content: flex-end; height: 100%; text-align: center;
+    font: inherit; color: inherit; background: none; border: none; padding: 0; cursor: pointer;
+}
+.mes:disabled { cursor: default; }
+.mes:focus-visible { outline: 3px solid var(--destaque); outline-offset: 0; }
+.mes[aria-pressed="true"] .mes__barra { background: var(--tinta); }
+.mes[aria-pressed="true"] .mes__rotulo { background: var(--amarelo); }
+.mes__barra { display: block; width: 100%; background: var(--destaque); border: 2px solid var(--tinta); border-bottom: none; min-height: 2px; position: relative; }
 .mes__barra--vazia { background: transparent; border-style: dashed; }
 .mes__barra:hover::after {
     content: attr(data-valor); position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%);
     background: var(--tinta); color: var(--branco); padding: 2px 6px; font-size: 12px; white-space: nowrap; margin-bottom: 4px; z-index: 1;
 }
-.mes__rotulo { border-top: var(--borda); font-size: 12px; font-weight: 700; padding-top: 4px; text-transform: uppercase; }
+.mes__rotulo { display: block; border-top: var(--borda); font-size: 12px; font-weight: 700; padding-top: 4px; text-transform: uppercase; }
 
 .anos { list-style: none; display: flex; flex-wrap: wrap; gap: 12px; }
 .anos li { border: 2px solid var(--tinta); padding: 6px 12px; background: var(--azul); }
@@ -171,7 +189,7 @@ footer .container { display: flex; flex-wrap: wrap; justify-content: space-betwe
 
 @media (max-width: 800px) {
     .grade-2 { grid-template-columns: 1fr; }
-    .categorias li { grid-template-columns: 1fr; gap: 2px; }
+    .categorias li, .categoria { grid-template-columns: 1fr; gap: 2px; }
     .meses { gap: 3px; height: 180px; }
     .mes__rotulo { font-size: 10px; }
     .foto--grande { width: 100px; height: 100px; }
