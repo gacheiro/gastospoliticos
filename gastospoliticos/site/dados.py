@@ -13,6 +13,15 @@ import pandas as pd
 VALOR_MINIMO_RECENTES = 1000
 
 
+def centavos(valor) -> float:
+    """Arredonda uma soma para centavos.
+
+    Somar floats deixa resíduos como 1142685.1300000001, que vazam para os
+    atributos data-* e o JSON das páginas.
+    """
+    return round(float(valor), 2)
+
+
 def preparar_gastos(df: pd.DataFrame) -> pd.DataFrame:
     """Normaliza o DataFrame bruto de despesas da API."""
     df = df.drop_duplicates().copy()
@@ -68,11 +77,11 @@ class Painel:
 
     @property
     def total_legislatura(self) -> float:
-        return float(self.gastos["valor"].sum())
+        return centavos(self.gastos["valor"].sum())
 
     @property
     def total_ano(self) -> float:
-        return float(self._gastos_ano["valor"].sum())
+        return centavos(self._gastos_ano["valor"].sum())
 
     @property
     def anos(self) -> list[int]:
@@ -93,7 +102,7 @@ class Painel:
         top = totais.sort_values(ascending=False).head(n)
         return Ranking(
             titulo,
-            [{"deputado": self.deputado(i), "total": float(v)} for i, v in top.items()],
+            [{"deputado": self.deputado(i), "total": centavos(v)} for i, v in top.items()],
         )
 
     def ranking_ano(self, n: int = 10) -> Ranking:
@@ -106,7 +115,7 @@ class Painel:
     def por_tipo(self, df: pd.DataFrame | None = None) -> list[tuple[str, float]]:
         df = self._gastos_ano if df is None else df
         s = df.groupby("tipo")["valor"].sum().sort_values(ascending=False)
-        return [(t, float(v)) for t, v in s.items() if v > 0]
+        return [(t, centavos(v)) for t, v in s.items() if centavos(v) > 0]
 
     def recentes(self, n: int = 12) -> list[dict]:
         df = self.gastos[self.gastos["valor"] > VALOR_MINIMO_RECENTES]
@@ -123,8 +132,8 @@ class Painel:
         for id_dep in self.deputados.index:
             itens.append({
                 **self.deputado(id_dep),
-                "total_ano": float(self._total_dep_ano.get(id_dep, 0)),
-                "total_legislatura": float(self._total_dep_leg.get(id_dep, 0)),
+                "total_ano": centavos(self._total_dep_ano.get(id_dep, 0)),
+                "total_legislatura": centavos(self._total_dep_leg.get(id_dep, 0)),
             })
         return sorted(itens, key=lambda d: d["total_ano"], reverse=True)
 
@@ -149,10 +158,10 @@ class Painel:
             df_ano = df_ano.sort_values(["mes", "data"], ascending=False)
             yield PaginaDeputado(
                 deputado=self.deputado(id_dep),
-                total_legislatura=float(df["valor"].sum()),
-                total_ano=float(df_ano["valor"].sum()),
-                por_ano=[(a, float(anual.get(a, 0))) for a in self.anos],
-                por_mes=[(m, float(mensal.get(m, 0))) for m in range(1, 13)],
+                total_legislatura=centavos(df["valor"].sum()),
+                total_ano=centavos(df_ano["valor"].sum()),
+                por_ano=[(a, centavos(anual.get(a, 0))) for a in self.anos],
+                por_mes=[(m, centavos(mensal.get(m, 0))) for m in range(1, 13)],
                 por_tipo=self.por_tipo(df_ano),
                 despesas=[self._despesa(r) for r in df_ano.to_dict(orient="records")],
             )

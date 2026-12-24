@@ -109,21 +109,71 @@ class FonteDadosArquivo(FonteDados):
     def caminho_dep(self) -> Path:
         return Path(self.dir) / "deputados.csv"
 
+    # Gastos: um CSV sem compressão por ano (gastos-2023.csv, ...). Inteiro, o
+    # CSV passa do limite de 100 MB do GitHub; comprimido (.gz), o git não
+    # consegue guardar só a diferença entre versões e cada atualização somava
+    # o arquivo inteiro (~23 MB) ao repositório. Em texto e com as linhas em
+    # ordem fixa, uma atualização custa ~0,5 MB.
+    PADRAO_GAS = "gastos-*.csv"
+
+    # Ordem fixa das linhas, para que uma nova exportação só mude no arquivo as
+    # despesas que mudaram de fato (a ordem da API varia entre chamadas).
+    ORDEM_GAS = ("idDeputado", "codDocumento", "parcela", "dataDocumento", "urlDocumento")
+
+    # Colunas convertidas para número na leitura. As demais ficam como o texto
+    # do arquivo: deixar o pandas adivinhar tira zeros à esquerda de CNPJs,
+    # troca "N/A" por vazio e escreve "0" como "0.0" ao exportar de novo.
+    NUMERICAS_GAS = ("ano", "mes", "idDeputado", "valorDocumento", "valorGlosa", "valorLiquido")
+
     @property
-    def caminho_gas(self) -> Path:
-        return Path(self.dir) / "gastos.csv.gz"  # comprimido: o CSV passa do limite de 100 MB do GitHub
+    def caminhos_gas(self) -> list[Path]:
+        return sorted(Path(self.dir).glob(self.PADRAO_GAS))
+
+    def caminho_gas_ano(self, ano: int) -> Path:
+        return Path(self.dir) / f"gastos-{ano}.csv"
+
+    @property
+    def caminho_gas_antigo(self) -> Path:
+        """Formato anterior (um único .csv.gz), lido se não houver CSVs por ano."""
+        return Path(self.dir) / "gastos.csv.gz"
 
     def obter_deputados(self) -> pd.DataFrame:
         return pd.read_csv(self.caminho_dep)
 
     def obter_gastos(self) -> pd.DataFrame:
-        return pd.read_csv(self.caminho_gas)
+        caminhos = self.caminhos_gas or [self.caminho_gas_antigo]
+        df = pd.concat(
+            (pd.read_csv(c, dtype=str, keep_default_na=False) for c in caminhos),
+            ignore_index=True,
+        )
+        for coluna in self.NUMERICAS_GAS:
+            if coluna in df.columns:
+                df[coluna] = pd.to_numeric(df[coluna], errors="coerce")
+        return df
 
     def exportar_deputados(self, df_deputados: pd.DataFrame) -> None:
         df_deputados.to_csv(self.caminho_dep, index=False)
 
     def exportar_gastos(self, df_gastos: pd.DataFrame) -> None:
-        df_gastos.to_csv(self.caminho_gas, index=False)
+        # Desempate por todas as colunas: a ordem não depende da API. A chave é
+        # o texto do valor, então dá a mesma ordem vindo da API (números) ou
+        # relido do CSV (texto).
+        ordem = [c for c in self.ORDEM_GAS if c in df_gastos.columns]
+        ordem += [c for c in df_gastos.columns if c not in ordem]
+        df_gastos = df_gastos.sort_values(
+            ordem, key=lambda s: s.astype(str), kind="stable"
+        )
+
+        escritos = set()
+        for ano, df_ano in df_gastos.groupby("ano"):
+            caminho = self.caminho_gas_ano(int(ano))
+            df_ano.to_csv(caminho, index=False)
+            escritos.add(caminho)
+        # Remove anos que saíram da exportação (ex.: nova legislatura) e o
+        # arquivo no formato antigo, para não serem lidos junto.
+        for caminho in [*self.caminhos_gas, self.caminho_gas_antigo]:
+            if caminho not in escritos:
+                caminho.unlink(missing_ok=True)
 
 
 class CamaraRepositorio:

@@ -18,8 +18,8 @@
         <p>O valor de cada despesa é o valor do documento menos a glosa (a parte que
             a Câmara não reembolsou). Valores negativos são créditos ou estornos.</p>
         <p>Os dados brutos estão disponíveis em
-            <a href="dataframes/deputados.csv">deputados.csv</a> e
-            <a href="dataframes/gastos.csv.gz">gastos.csv.gz</a>.</p>
+            <a href="dataframes/deputados.csv">deputados.csv</a> e, com as despesas de cada ano,
+            {% for a in anos %}<a href="dataframes/gastos-{{ a }}.csv">gastos-{{ a }}.csv</a>{{ ", " if not loop.last else "." }}{% endfor %}</p>
     </section>
 
     <section class="caixa texto">
