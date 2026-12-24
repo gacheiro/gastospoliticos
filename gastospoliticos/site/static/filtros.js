@@ -118,6 +118,12 @@
             });
             total.textContent = n + (n === 1 ? " despesa" : " despesas") + " · " + moeda.format(soma);
             vazioTab.hidden = n !== 0;
+            if (n === 0) {
+                var detalhe = detalhes[ano.value];
+                vazioTab.textContent = detalhe && !detalhe.em_exercicio
+                    ? "Não estava em exercício em " + ano.value + ", por isso não há despesas neste ano."
+                    : "Nenhuma despesa com esses filtros.";
+            }
             marcarAtivos(botoesMes, "filtroMes", mes.value);
             marcarAtivos(botoesTipo, "filtroTipo", tipo.value);
         }
