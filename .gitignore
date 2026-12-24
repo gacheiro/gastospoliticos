@@ -170,3 +170,9 @@ cython_debug/
 # PyPI configuration file
 .pypirc
 cards/
+
+# Site gerado pela build (publicado no branch gh-pages, não na main)
+publish/
+
+# Sobra local de exportações antigas (187 MB, acima do limite do GitHub)
+dados/gastos.csv

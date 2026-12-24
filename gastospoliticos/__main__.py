@@ -1,11 +1,11 @@
-"""Gera o site estático em publish/ a partir dos CSVs exportados da API."""
+"""Gera o site estático em publish/ a partir dos CSVs de dados/ (exportados da API)."""
 
 import logging
 import time
-from pathlib import Path
 
 from gastospoliticos.apidadosabertos import LEGISLATURA_ATUAL
 from gastospoliticos.models import FonteDadosArquivo
+from gastospoliticos.site import DEFAULT_DADOS_DIR
 from gastospoliticos.site import default_renderer as site
 from gastospoliticos.site.dados import VALOR_MINIMO_RECENTES, Painel
 
@@ -14,7 +14,7 @@ logger = logging.getLogger("gastospoliticos")
 
 def gerar_site() -> None:
     inicio = time.perf_counter()
-    fonte = FonteDadosArquivo(Path(__file__).parent / "../publish/dataframes")
+    fonte = FonteDadosArquivo(DEFAULT_DADOS_DIR)
     painel = Painel(fonte.obter_deputados(), fonte.obter_gastos())
     deputados = painel.lista_deputados()
 
@@ -27,7 +27,9 @@ def gerar_site() -> None:
         "partidos": painel.partidos,
     }
 
+    site.limpar()
     site.copy_static()
+    site.copy_dados()
 
     site.render("index.html", "index.html", {
         **comum,

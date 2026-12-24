@@ -1,7 +1,9 @@
 """Tarefas do projeto (invoke).
 
-O site é gerado diretamente com Jinja2 (ver ``gastospoliticos/site``) e
-publicado no GitHub Pages a partir do diretório ``publish/``.
+Fluxo: ``exportar-dataframes`` baixa os dados da API para ``dados/``;
+``build`` lê ``dados/`` e recria ``publish/`` do zero (páginas, estáticos e
+cópia dos CSVs para download); ``gh-pages`` publica ``publish/`` no branch
+``gh-pages``. Só ``dados/`` é versionado na main; ``publish/`` é saída.
 """
 
 import datetime
@@ -16,8 +18,10 @@ from invoke import task
 HERE = Path(__file__).parent
 
 CONFIG = {
-    # Diretório de saída do site
+    # Diretório de saída do site (gerado pela build, não versionado na main)
     "deploy_path": HERE / "publish",
+    # CSVs exportados da API: entrada da build, versionados na main
+    "dados_path": HERE / "dados",
     # Configuração do GitHub Pages
     "github_remote": "upstream",
     "github_pages_branch": "gh-pages",
@@ -105,9 +109,9 @@ def exportar_dataframes(c):
     from gastospoliticos.apidadosabertos import CamaraDadosAbertos
     from gastospoliticos.models import FonteDadosArquivo
 
-    dataframes_dir = CONFIG["deploy_path"] / "dataframes"
-    dataframes_dir.mkdir(parents=True, exist_ok=True)
-    fonte_dados = FonteDadosArquivo(dataframes_dir)
+    dados_dir = CONFIG["dados_path"]
+    dados_dir.mkdir(parents=True, exist_ok=True)
+    fonte_dados = FonteDadosArquivo(dados_dir)
 
     with CamaraDadosAbertos() as camara:
         dados_deputados = tuple(camara.buscar_deputados())

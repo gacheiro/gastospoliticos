@@ -17,7 +17,15 @@ HERE = Path(__file__).parent
 
 DEFAULT_TEMPLATE_DIR = HERE / "templates"
 DEFAULT_STATIC_DIR = HERE / "static"
+# publish/ é só saída: a build apaga e recria tudo; não é versionado na main.
 DEFAULT_OUTPUT_DIR = (HERE / "../../publish").resolve()
+# dados/ é a entrada (CSVs exportados da API), versionado na main.
+DEFAULT_DADOS_DIR = (HERE / "../../dados").resolve()
+
+# Arquivos de dados/ que vão para publish/dataframes/ (links da página Sobre).
+# Lista explícita para não publicar sobras locais (ex.: um CSV de 187 MB,
+# acima do limite de 100 MB do GitHub, quebraria o push do gh-pages).
+DADOS_PUBLICADOS = ("deputados.csv", "gastos-*.csv")
 
 
 class SiteRenderer:
@@ -44,8 +52,25 @@ class SiteRenderer:
         raiz = "../" * filename.count("/")
         self.save_html(self.render_template(template_path, {**context, "raiz": raiz}), filename)
 
+    def limpar(self) -> None:
+        """Apaga o diretório de saída, para não sobrar página ou arquivo antigo
+        (ex.: deputado que saiu da lista), já que o gh-pages publica a pasta
+        inteira como está no disco."""
+        if (self.output_dir / ".git").exists() or (self.output_dir / "pyproject.toml").exists():
+            raise RuntimeError(f"{self.output_dir} não parece um diretório de saída.")
+        shutil.rmtree(self.output_dir, ignore_errors=True)
+        self.output_dir.mkdir(parents=True)
+
     def copy_static(self) -> None:
         shutil.copytree(self.static_dir, self.output_dir / "static", dirs_exist_ok=True)
+
+    def copy_dados(self, dados_dir=DEFAULT_DADOS_DIR) -> None:
+        """Copia os CSVs para download em publish/dataframes/."""
+        destino = self.output_dir / "dataframes"
+        destino.mkdir(parents=True, exist_ok=True)
+        for padrao in DADOS_PUBLICADOS:
+            for arquivo in sorted(Path(dados_dir).glob(padrao)):
+                shutil.copy2(arquivo, destino / arquivo.name)
 
 
 env = Environment(
