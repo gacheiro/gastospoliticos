@@ -164,7 +164,16 @@ class FonteDadosArquivo(FonteDados):
             return pd.DataFrame()
         return pd.read_csv(self.caminho_his)
 
+    # Ordem fixa das linhas do histórico, pelo mesmo motivo dos gastos:
+    # a ordem da API varia entre chamadas e embaralharia o arquivo inteiro.
+    ORDEM_HIS = ("idDeputado", "idLegislatura", "dataHora")
+
     def exportar_historico(self, df_historico: pd.DataFrame) -> None:
+        ordem = [c for c in self.ORDEM_HIS if c in df_historico.columns]
+        ordem += [c for c in df_historico.columns if c not in ordem]
+        df_historico = df_historico.sort_values(
+            ordem, key=lambda s: s.astype(str), kind="stable"
+        )
         df_historico.to_csv(self.caminho_his, index=False)
 
     def exportar_deputados(self, df_deputados: pd.DataFrame) -> None:

@@ -25,7 +25,7 @@ DEFAULT_DADOS_DIR = (HERE / "../../dados").resolve()
 # Arquivos de dados/ que vão para publish/dataframes/ (links da página Sobre).
 # Lista explícita para não publicar sobras locais (ex.: um CSV de 187 MB,
 # acima do limite de 100 MB do GitHub, quebraria o push do gh-pages).
-DADOS_PUBLICADOS = ("deputados.csv", "gastos-*.csv")
+DADOS_PUBLICADOS = ("deputados.csv", "gastos-*.csv", "historico.csv")
 
 
 class SiteRenderer:
