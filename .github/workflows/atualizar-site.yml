@@ -1,0 +1,116 @@
+name: Atualizar dados e publicar site
+
+# Dois gatilhos, um caminho só de publicação:
+#
+# 1. Push na main (merge de PR ou commit direto): builda com os dados
+#    que já estão em dados/ e publica. Mergeou, está no ar, sem precisar
+#    lembrar de buildar e publicar na mão.
+# 2. Toda segunda de manhã, ou disparo manual: exporta os dados novos
+#    da API da Câmara, confere se a coleta veio completa, commita
+#    dados/ atualizado na main e publica. A fonte não é tempo real (o
+#    deputado tem até 90 dias para apresentar as notas), então semanal
+#    mantém o site tão atual quanto os dados permitem. A exportação
+#    completa faz ~8 mil requisições sequenciais e leva dezenas de
+#    minutos, bem abaixo do limite de 6 horas de um job.
+#
+# Por que isso não entra em loop: o commit de dados do item 2 é feito
+# com o GITHUB_TOKEN padrão, e push feito com esse token não dispara
+# outros workflows (regra do GitHub para evitar recursão). Ou seja, o
+# commit do robô não aciona o gatilho de push do item 1; quem publica
+# nesse caso é o próprio job semanal, no fim. Já merge e commit de
+# humano disparam o item 1 normalmente. E o push no gh-pages também
+# não dispara nada, porque o gatilho de push é só na main.
+on:
+  push:
+    branches: [main]
+    # Mudança que não afeta o site não republica à toa.
+    paths-ignore:
+      - "**.md"
+      - ".github/**"
+  schedule:
+    # Segunda-feira, 09:00 UTC = 06:00 em Brasília.
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Nunca duas publicações ao mesmo tempo; se uma atrasar, a próxima espera.
+concurrency:
+  group: atualizar-site
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Instalar dependências
+        run: uv sync --frozen --no-dev
+
+      # --- Só na atualização semanal/manual (não em push) ---
+
+      - name: Contar dados atuais (para conferir a exportação depois)
+        if: github.event_name != 'push'
+        run: python3 .github/scripts/verificar_exportacao.py contar /tmp/contagens.json
+
+      - name: Exportar dados da API da Câmara
+        if: github.event_name != 'push'
+        run: uv run invoke exportar-dataframes
+
+      # Se a API cair no meio da coleta, a exportação grava dados parciais.
+      # Este passo falha nesse caso e o site antigo continua no ar.
+      - name: Conferir se a exportação veio completa
+        if: github.event_name != 'push'
+        run: python3 .github/scripts/verificar_exportacao.py verificar /tmp/contagens.json
+
+      # Com os CSVs em texto e linhas em ordem fixa, commitar os dados
+      # custa só as linhas que mudaram. O commit usa o GITHUB_TOKEN, que
+      # não dispara o gatilho de push: sem loop (ver comentário no topo).
+      - name: Commitar dados atualizados na main
+        if: github.event_name != 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dados/
+          if git diff --cached --quiet; then
+            echo "Dados sem mudança; nada para commitar."
+          else
+            git commit -m "Atualiza dados em $(date -u +%F)"
+            git push
+          fi
+
+      # --- Build e publicação (todos os gatilhos) ---
+
+      - name: Gerar locale pt_BR (formatação de moeda no build)
+        run: sudo locale-gen pt_BR.UTF-8
+
+      - name: Gerar site
+        env:
+          LC_ALL: pt_BR.UTF-8
+        run: uv run invoke build
+
+      # Publica publish/ no branch gh-pages como um commit único, sem
+      # histórico: o site tem centenas de MB e guardar cada versão
+      # incharia o repositório rápido.
+      - name: Publicar no gh-pages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          touch publish/.nojekyll
+          cd publish
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Publica site em $(date -u +%F)"
+          git push --force \
+            "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
+            gh-pages
