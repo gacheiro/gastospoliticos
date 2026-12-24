@@ -116,9 +116,11 @@ def exportar_dataframes(c):
     with CamaraDadosAbertos() as camara:
         dados_deputados = tuple(camara.buscar_deputados())
         dados_gastos = []
+        dados_historico = []
         for i, dep in enumerate(dados_deputados, start=1):
             despesas = list(camara.buscar_despesas(dep["id"]))
             dados_gastos.extend(despesas)
+            dados_historico.extend(camara.buscar_historico(dep["id"]))
             camara.logger.info(
                 "[%d/%d] %s: %d despesas",
                 i,
@@ -129,3 +131,4 @@ def exportar_dataframes(c):
 
     fonte_dados.exportar_deputados(pd.DataFrame(dados_deputados))
     fonte_dados.exportar_gastos(pd.DataFrame(dados_gastos))
+    fonte_dados.exportar_historico(pd.DataFrame(dados_historico))

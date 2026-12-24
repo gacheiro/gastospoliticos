@@ -15,7 +15,9 @@ logger = logging.getLogger("gastospoliticos")
 def gerar_site() -> None:
     inicio = time.perf_counter()
     fonte = FonteDadosArquivo(DEFAULT_DADOS_DIR)
-    painel = Painel(fonte.obter_deputados(), fonte.obter_gastos())
+    painel = Painel(
+        fonte.obter_deputados(), fonte.obter_gastos(), fonte.obter_historico()
+    )
     deputados = painel.lista_deputados()
 
     comum = {

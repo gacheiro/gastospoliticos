@@ -98,6 +98,8 @@ class FonteDados(t.Protocol):
 
     def obter_gastos(self) -> pd.DataFrame: ...
 
+    def obter_historico(self) -> pd.DataFrame: ...
+
 
 class FonteDadosArquivo(FonteDados):
     """Implementação que lê arquivos e escrever arquivos CSV."""
@@ -137,6 +139,10 @@ class FonteDadosArquivo(FonteDados):
         """Formato anterior (um único .csv.gz), lido se não houver CSVs por ano."""
         return Path(self.dir) / "gastos.csv.gz"
 
+    @property
+    def caminho_his(self) -> Path:
+        return Path(self.dir) / "historico.csv"
+
     def obter_deputados(self) -> pd.DataFrame:
         return pd.read_csv(self.caminho_dep)
 
@@ -150,6 +156,25 @@ class FonteDadosArquivo(FonteDados):
             if coluna in df.columns:
                 df[coluna] = pd.to_numeric(df[coluna], errors="coerce")
         return df
+
+    def obter_historico(self) -> pd.DataFrame:
+        # Exportações antigas não têm o arquivo; o site funciona sem ele,
+        # só não marca anos fora de exercício.
+        if not self.caminho_his.exists():
+            return pd.DataFrame()
+        return pd.read_csv(self.caminho_his)
+
+    # Ordem fixa das linhas do histórico, pelo mesmo motivo dos gastos:
+    # a ordem da API varia entre chamadas e embaralharia o arquivo inteiro.
+    ORDEM_HIS = ("idDeputado", "idLegislatura", "dataHora")
+
+    def exportar_historico(self, df_historico: pd.DataFrame) -> None:
+        ordem = [c for c in self.ORDEM_HIS if c in df_historico.columns]
+        ordem += [c for c in df_historico.columns if c not in ordem]
+        df_historico = df_historico.sort_values(
+            ordem, key=lambda s: s.astype(str), kind="stable"
+        )
+        df_historico.to_csv(self.caminho_his, index=False)
 
     def exportar_deputados(self, df_deputados: pd.DataFrame) -> None:
         df_deputados.to_csv(self.caminho_dep, index=False)

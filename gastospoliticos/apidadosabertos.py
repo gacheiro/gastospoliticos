@@ -90,6 +90,19 @@ class CamaraDadosAbertos:
 
         yield from self._paginar_despesas(url, id_deputado, params)
 
+    def buscar_historico(
+        self, id_deputado: int
+    ) -> t.Generator[dict[str, t.Any], None, None]:
+        """Retorna o histórico de exercício do deputado (posse, licença etc.)."""
+        url = f"{self.url_base}/deputados/{id_deputado}/historico"
+        response = self.session.get(url, timeout=TIMEOUT)
+        response.raise_for_status()
+        for registro in response.json().get("dados", []):
+            registro["idDeputado"] = id_deputado
+            # O gabinete aninhado não é usado e quebraria o CSV.
+            registro.pop("gabinete", None)
+            yield registro
+
     def _paginar_despesas(
         self,
         url: str,
